@@ -88,30 +88,6 @@ same limitation that applies to most Foundry modules storing shared state.
 If you need secrecy that survives a determined player, the change is to keep totals solely in
 GM-whispered chat messages rather than in the shared setting.
 
-## API
-
-```js
-const api = game.modules.get("request-a-roll").api;
-
-api.open();                       // open the tab as a popout window
-api.store.all();                  // every request
-api.store.pendingFor(game.user);  // requests this user still owes
-```
-
-A hook fires on the GM's client when every target has answered:
-
-```js
-Hooks.on("requestARollResolved", (request) => { /* … */ });
-```
-
-## Settings
-
-| Setting | Scope | Description |
-| --- | --- | --- |
-| History Length | World | Completed/cancelled requests kept before the oldest are dropped. |
-| Default Formula | World | What the composer starts with. |
-| Play a Sound on Request | Client | Notification sound when you are asked for a roll. |
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
