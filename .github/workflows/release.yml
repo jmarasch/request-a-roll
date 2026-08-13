@@ -1,0 +1,56 @@
+name: Release
+
+# Tag a commit as v1.2.3 and push the tag to publish a release whose module.json
+# and zip are stamped with that version.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derive version from tag
+        id: version
+        run: echo "value=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Stamp module.json
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          REPO_URL: https://github.com/${{ github.repository }}
+        run: |
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const { VERSION, REPO_URL } = process.env;
+            const manifest = JSON.parse(readFileSync("module.json", "utf8"));
+            manifest.version = VERSION;
+            manifest.url = REPO_URL;
+            manifest.manifest = `${REPO_URL}/releases/latest/download/module.json`;
+            manifest.download = `${REPO_URL}/releases/download/v${VERSION}/module.zip`;
+            writeFileSync("module.json", JSON.stringify(manifest, null, 2) + "\n");
+          '
+
+      - name: Build package
+        run: |
+          zip -r module.zip \
+            module.json \
+            scripts/ \
+            styles/ \
+            templates/ \
+            lang/ \
+            README.md \
+            LICENSE
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          files: |
+            module.json
+            module.zip

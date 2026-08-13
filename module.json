@@ -1,0 +1,31 @@
+{
+  "id": "request-a-roll",
+  "title": "Request a Roll",
+  "description": "System-agnostic roll requests. The GM asks one player, several, or the whole table for any die formula — with an optional DC, secret results, and head-to-head roll-offs. Players answer from a sidebar tab with their own modifier.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14.365"
+  },
+  "authors": [
+    {
+      "name": "Jakob Marasch",
+      "github": "jmarasch"
+    }
+  ],
+  "esmodules": ["scripts/module.mjs"],
+  "styles": ["styles/request-a-roll.css"],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "url": "https://github.com/jmarasch/request-a-roll",
+  "manifest": "https://github.com/jmarasch/request-a-roll/releases/latest/download/module.json",
+  "download": "https://github.com/jmarasch/request-a-roll/releases/download/v1.0.0/module.zip",
+  "license": "LICENSE",
+  "readme": "README.md"
+}

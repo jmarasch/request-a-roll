@@ -1,0 +1,581 @@
+/* Request a Roll — sidebar tab styling.
+   Colours lean on Foundry's own custom properties where they exist so the tab
+   inherits whatever theme the user is running, with sane fallbacks. */
+
+/* Selectors are deliberately flat — `.rar-thing`, never `.rar-body .rar-thing`.
+   A sidebar tab must not declare `classes` in DEFAULT_OPTIONS (that replaces the
+   base classes the Sidebar uses to swap panels), so there is no module class on the
+   application element to scope against, and the PART wrapper is not guaranteed to
+   survive into the DOM either. Every class here is `rar-` prefixed, so scoping by
+   ancestor would buy nothing anyway. */
+
+/* Variables live at :root so they resolve no matter what the tab element ends up
+   being — a rule that cannot find its custom properties renders unstyled. */
+:root {
+  --rar-gap: 0.5rem;
+  --rar-radius: 4px;
+  --rar-border: var(--color-border-light-tertiary, rgba(255, 255, 255, 0.1));
+  --rar-surface: var(--color-bg-option, rgba(0, 0, 0, 0.25));
+  --rar-text-dim: var(--color-text-dark-secondary, #999);
+  --rar-success: #4c9f5a;
+  --rar-failure: #a3403c;
+  --rar-accent: var(--color-warm-1, #c9ad6a);
+}
+
+/* The tab element, bounded so the list inside can scroll.
+   Deliberately sets NO `display` property: core hides inactive sidebar tabs with
+   `display: none`, and anything we declare here could outrank that and pin the panel
+   over the active tab. Core already lays an active tab out as a flex column. */
+.rar-tab {
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Bounded flex column, so the inner scroller has something to size against.
+   height:100% covers the case where the tab element is not itself a flex parent. */
+.rar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The composer stays put; only the request list below it moves. */
+.rar-composer {
+  flex: 0 0 auto;
+}
+
+.rar-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 0.15rem;
+}
+
+/* -------------------------------------------- */
+/*  Headings & sections                         */
+/* -------------------------------------------- */
+
+.rar-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--rar-border);
+  font-size: var(--font-size-13, 13px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.rar-heading > button {
+  margin-left: auto;
+}
+
+.rar-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rar-gap);
+}
+
+.rar-empty-state {
+  margin: 1rem 0;
+  text-align: center;
+  color: var(--rar-text-dim);
+  font-style: italic;
+}
+
+/* -------------------------------------------- */
+/*  Composer                                    */
+/* -------------------------------------------- */
+
+.rar-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border: 1px solid var(--rar-border);
+  border-radius: var(--rar-radius);
+  background: var(--rar-surface);
+}
+
+.rar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.rar-field > label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-12, 12px);
+  font-weight: 600;
+  color: var(--rar-text-dim);
+}
+
+.rar-row {
+  display: flex;
+  gap: var(--rar-gap);
+}
+
+.rar-field-narrow {
+  max-width: 5.5rem;
+}
+
+.rar-formula-input {
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+}
+
+.rar-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.rar-chip {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--rar-border);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-monospace, monospace);
+  font-size: var(--font-size-11, 11px);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.rar-chip:hover {
+  border-color: var(--rar-accent);
+  box-shadow: none;
+}
+
+.rar-bulk {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.rar-bulk button {
+  width: auto;
+  padding: 0 0.35rem;
+  border: none;
+  background: transparent;
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rar-bulk button:hover {
+  color: var(--rar-accent);
+}
+
+/* Target list */
+
+.rar-targets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  max-height: 9rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--rar-border);
+  border-radius: var(--rar-radius);
+}
+
+.rar-target {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: var(--rar-radius);
+  cursor: pointer;
+}
+
+.rar-target:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.rar-target input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.rar-inactive {
+  opacity: 0.55;
+}
+
+.rar-you {
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+}
+
+.rar-offline {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
+
+.rar-user {
+  color: var(--rar-user-color, inherit);
+  font-weight: 600;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rar-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.rar-toggles label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--font-size-12, 12px);
+  cursor: pointer;
+}
+
+.rar-toggles input {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.rar-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+/* -------------------------------------------- */
+/*  Request cards                               */
+/* -------------------------------------------- */
+
+.rar-request {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--rar-border);
+  border-left: 3px solid var(--rar-accent);
+  border-radius: var(--rar-radius);
+  background: var(--rar-surface);
+}
+
+.rar-section-pending .rar-request {
+  border-left-color: var(--rar-success);
+  box-shadow: 0 0 8px rgba(76, 159, 90, 0.25);
+}
+
+.rar-closed {
+  opacity: 0.75;
+  border-left-color: var(--rar-border);
+}
+
+.rar-cancelled .rar-formula {
+  text-decoration: line-through;
+}
+
+/* Everything about a request lives on one wrapping line. */
+.rar-request-header {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  line-height: 1.5;
+}
+
+.rar-formula {
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+  font-size: var(--font-size-13, 13px);
+}
+
+.rar-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-style: italic;
+  font-size: var(--font-size-12, 12px);
+}
+
+.rar-flag {
+  font-size: 0.85em;
+  color: var(--rar-text-dim);
+}
+
+.rar-age {
+  margin-left: auto;
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+  white-space: nowrap;
+}
+
+.rar-dc-badge {
+  padding: 0 0.3rem;
+  border: 1px solid var(--rar-border);
+  border-radius: 999px;
+  font-size: var(--font-size-11, 11px);
+  font-weight: 700;
+  color: var(--rar-text-dim);
+  white-space: nowrap;
+}
+
+/* Roll control */
+
+.rar-roll {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.rar-modifier {
+  flex: 0 0 3.5rem;
+  text-align: center;
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+}
+
+.rar-die-input {
+  flex: 0 0 4.5rem;
+  text-align: center;
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+}
+
+/* The requested die when the player may not change it — same slot, no affordance. */
+.rar-die-fixed {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 0 0.35rem;
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Shown on a result when the player rolled something other than what was asked. */
+.rar-die-used {
+  padding: 0 0.25rem;
+  border: 1px solid var(--rar-border);
+  border-radius: 999px;
+  font-family: var(--font-monospace, monospace);
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+  cursor: help;
+}
+
+.rar-roll-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.rar-roll-button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Results */
+
+/* Tight lines: one result per row, no vertical padding between them. */
+.rar-results {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rar-result {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.15rem;
+  border-radius: 2px;
+  line-height: 1.45;
+  font-size: var(--font-size-12, 12px);
+}
+
+.rar-result.rar-winner {
+  background: rgba(201, 173, 106, 0.15);
+}
+
+.rar-result.rar-self .rar-user::after {
+  content: " (you)";
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.rar-result-value {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.rar-waiting,
+.rar-hidden {
+  color: var(--rar-text-dim);
+  font-style: italic;
+}
+
+.rar-rank {
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+}
+
+.rar-total {
+  min-width: 1.6rem;
+  padding: 0 0.25rem;
+  border-radius: 2px;
+  font-family: var(--font-monospace, monospace);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  cursor: help;
+}
+
+.rar-total.success {
+  background: var(--rar-success);
+  color: #fff;
+}
+
+.rar-total.failure {
+  background: var(--rar-failure);
+  color: #fff;
+}
+
+/* Card controls — inline in the header rather than a separate footer row. */
+
+.rar-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.rar-progress {
+  font-size: var(--font-size-11, 11px);
+  color: var(--rar-text-dim);
+  white-space: nowrap;
+}
+
+.rar-icon-button {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  font-size: var(--font-size-11, 11px);
+  line-height: 1;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.rar-request:hover .rar-icon-button {
+  opacity: 1;
+}
+
+.rar-icon-button:hover {
+  border-color: var(--rar-accent);
+  box-shadow: none;
+}
+
+.rar-icon-button.rar-danger:hover {
+  border-color: var(--rar-failure);
+  color: var(--rar-failure);
+}
+
+.rar-empty {
+  padding: 0.25rem;
+  color: var(--rar-text-dim);
+  font-style: italic;
+  font-size: var(--font-size-12, 12px);
+}
+
+/* -------------------------------------------- */
+/*  Sidebar tab badge                           */
+/* -------------------------------------------- */
+
+.rar-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: #a3403c;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* The tab button needs a positioning context for the badge. */
+[data-tab="requestARoll"] {
+  position: relative;
+}
+
+/* -------------------------------------------- */
+/*  Tab icon: envelope + d20                    */
+/* -------------------------------------------- */
+
+/* The `::after` inherits font-family and weight from the parent <i class="fa-solid">,
+   so the glyph resolves against whichever Font Awesome build Foundry ships. */
+.rar-tab-icon {
+  position: relative;
+  overflow: visible;
+}
+
+.rar-tab-icon::after {
+  content: "\f6cf"; /* fa-dice-d20 */
+  position: absolute;
+  right: -0.3em;
+  bottom: -0.22em;
+  font-size: 0.62em;
+  line-height: 1;
+  /* Outline the die so it reads against the envelope beneath it. */
+  text-shadow:
+    0 0 2px var(--color-bg-sidebar, #1a1a1c),
+    0 0 2px var(--color-bg-sidebar, #1a1a1c),
+    0 0 3px var(--color-bg-sidebar, #1a1a1c);
+}
+
+/* -------------------------------------------- */
+/*  Chat summary card                           */
+/* -------------------------------------------- */
+
+.request-a-roll-summary ol {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.request-a-roll-summary h4 {
+  margin: 0 0 0.25rem;
+}

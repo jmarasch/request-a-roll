@@ -1,0 +1,85 @@
+{
+  "REQUESTAROLL.Title": "Request a Roll",
+  "REQUESTAROLL.UnknownUser": "Unknown user",
+
+  "REQUESTAROLL.Composer.Title": "New Request",
+
+  "REQUESTAROLL.Section.YourTurn": "Your Turn",
+  "REQUESTAROLL.Section.Open": "Waiting",
+  "REQUESTAROLL.Section.History": "History",
+
+  "REQUESTAROLL.Field.LabelPlaceholder": "What is this roll for? (optional)",
+  "REQUESTAROLL.Field.Formula": "Formula",
+  "REQUESTAROLL.Field.FormulaHint": "Any formula Foundry can roll — 1d20, 2d3, 4d6kh3, 1d100.",
+  "REQUESTAROLL.Field.Mode": "Mode",
+  "REQUESTAROLL.Field.DC": "DC",
+  "REQUESTAROLL.Field.DCHint": "Optional. Results at or above this count as a success.",
+  "REQUESTAROLL.Field.Targets": "Ask",
+  "REQUESTAROLL.Field.AllowModifier": "Let players add a modifier",
+  "REQUESTAROLL.Field.Visibility": "Who sees the result",
+  "REQUESTAROLL.Field.PostToChat": "Post rolls to chat",
+  "REQUESTAROLL.Field.ModifierPlaceholder": "+0",
+  "REQUESTAROLL.Field.ModifierHint": "Your modifier. A flat number (3, +3, -1) or a die (+1d4, -1d6) if your bonus is itself rolled.",
+  "REQUESTAROLL.Field.AllowDieOverride": "Let players change the die",
+  "REQUESTAROLL.Field.AllowDieOverrideHint": "For roll-offs where characters do not all roll the same die. Players get an editable die field, pre-filled with the one you asked for.",
+  "REQUESTAROLL.Field.DieOverrideHint": "The die you are rolling. Change it if your character uses a different one.",
+
+  "REQUESTAROLL.Mode.Individual": "Individual",
+  "REQUESTAROLL.Mode.RollOff": "Roll-off",
+
+  "REQUESTAROLL.Visibility.Public": "Everyone",
+  "REQUESTAROLL.Visibility.Secret": "Secret — roller and GM",
+  "REQUESTAROLL.Visibility.Blind": "Blind — GM only",
+  "REQUESTAROLL.Visibility.SecretHint": "Secret: the roller and the GM see this result, other players do not.",
+  "REQUESTAROLL.Visibility.BlindHint": "Blind: only the GM sees this result — not even the roller.",
+
+  "REQUESTAROLL.Action.Send": "Send Request",
+  "REQUESTAROLL.Action.Roll": "Roll",
+  "REQUESTAROLL.Action.Cancel": "Cancel request",
+  "REQUESTAROLL.Action.Delete": "Delete request",
+  "REQUESTAROLL.Action.Reveal": "Reveal results to everyone",
+  "REQUESTAROLL.Action.ClearClosed": "Clear history",
+  "REQUESTAROLL.Action.AllPlayers": "All players",
+  "REQUESTAROLL.Action.Everyone": "Everyone",
+  "REQUESTAROLL.Action.None": "None",
+
+  "REQUESTAROLL.Result.Waiting": "Waiting",
+  "REQUESTAROLL.Result.Hidden": "Sent to GM",
+  "REQUESTAROLL.Result.Offline": "Offline",
+  "REQUESTAROLL.Result.OwnDie": "Rolled their own die instead of the requested one",
+  "REQUESTAROLL.Result.Tied": "Tied",
+
+  "REQUESTAROLL.Target.GM": "Gamemaster",
+  "REQUESTAROLL.Target.You": "(you)",
+  "REQUESTAROLL.Target.None": "No users to ask.",
+
+  "REQUESTAROLL.Empty.GM": "No requests yet. Compose one above.",
+  "REQUESTAROLL.Empty.Player": "Nothing to roll right now.",
+
+  "REQUESTAROLL.Notify.NewRequest": "The GM has requested a roll from you.",
+
+  "REQUESTAROLL.Warn.NoActiveGM": "No GM is connected, so your roll could not be recorded.",
+  "REQUESTAROLL.Error.BadFormula": "\"{formula}\" is not a valid roll formula.",
+  "REQUESTAROLL.Error.NoTargets": "Choose at least one person to ask.",
+  "REQUESTAROLL.Error.RollFailed": "That roll could not be completed.",
+
+  "REQUESTAROLL.Confirm.ClearTitle": "Clear Request History",
+  "REQUESTAROLL.Confirm.ClearBody": "Delete every cancelled and completed request? Open requests are kept.",
+
+  "REQUESTAROLL.Chat.Flavor": "Requested Roll",
+  "REQUESTAROLL.Chat.RollOffTitle": "Roll-off",
+  "REQUESTAROLL.Chat.RollOffWinner": "{name} takes it.",
+  "REQUESTAROLL.Chat.RollOffTie": "It's a tie at the top.",
+
+  "REQUESTAROLL.Age.JustNow": "just now",
+  "REQUESTAROLL.Age.Minutes": "{n}m ago",
+  "REQUESTAROLL.Age.Hours": "{n}h ago",
+  "REQUESTAROLL.Age.Days": "{n}d ago",
+
+  "REQUESTAROLL.Settings.HistoryLimit.Name": "History Length",
+  "REQUESTAROLL.Settings.HistoryLimit.Hint": "How many completed or cancelled requests to keep before the oldest are discarded.",
+  "REQUESTAROLL.Settings.DefaultFormula.Name": "Default Formula",
+  "REQUESTAROLL.Settings.DefaultFormula.Hint": "The formula the request composer starts with.",
+  "REQUESTAROLL.Settings.NotifySound.Name": "Play a Sound on Request",
+  "REQUESTAROLL.Settings.NotifySound.Hint": "Play a notification sound when the GM asks you for a roll."
+}

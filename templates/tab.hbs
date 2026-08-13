@@ -1,0 +1,247 @@
+{{!--
+  Request a Roll — sidebar tab.
+
+  Layout contract: `.rar-body` is a flex column filling the tab, the composer is
+  fixed height, and only `.rar-scroll` scrolls. Request cards are deliberately
+  dense — one line per result.
+
+  Uses Handlebars inline partials so the whole tab ships as one template with no
+  partial registration to go wrong.
+--}}
+
+{{#*inline "rarRequest"}}
+<article class="rar-request {{#unless isOpen}}rar-closed{{/unless}} {{#if isCancelled}}rar-cancelled{{/if}}"
+         data-request-id="{{id}}">
+
+  <header class="rar-request-header">
+    <span class="rar-formula">{{formula}}</span>
+    {{#if label}}<span class="rar-label">{{label}}</span>{{/if}}
+
+    {{#if isRollOff}}
+      <i class="fa-solid fa-trophy rar-flag" data-tooltip="{{localize 'REQUESTAROLL.Mode.RollOff'}}"></i>
+    {{/if}}
+    {{#if isSecret}}
+      <i class="fa-solid fa-user-secret rar-flag" data-tooltip="{{localize 'REQUESTAROLL.Visibility.SecretHint'}}"></i>
+    {{/if}}
+    {{#if isBlind}}
+      <i class="fa-solid fa-eye-slash rar-flag" data-tooltip="{{localize 'REQUESTAROLL.Visibility.BlindHint'}}"></i>
+    {{/if}}
+    {{#if hasDC}}
+      <span class="rar-dc-badge">{{localize 'REQUESTAROLL.Field.DC'}}&nbsp;{{dc}}</span>
+    {{/if}}
+
+    <span class="rar-age">{{age}}</span>
+
+    {{#if @root.isGM}}
+    <span class="rar-controls">
+      <span class="rar-progress">{{respondedCount}}/{{targetCount}}</span>
+      {{#if isRestricted}}
+        <button type="button" class="rar-icon-button" data-action="revealRequest"
+                data-tooltip="{{localize 'REQUESTAROLL.Action.Reveal'}}">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      {{/if}}
+      {{#if isOpen}}
+        <button type="button" class="rar-icon-button" data-action="cancelRequest"
+                data-tooltip="{{localize 'REQUESTAROLL.Action.Cancel'}}">
+          <i class="fa-solid fa-ban"></i>
+        </button>
+      {{/if}}
+      <button type="button" class="rar-icon-button rar-danger" data-action="deleteRequest"
+              data-tooltip="{{localize 'REQUESTAROLL.Action.Delete'}}">
+        <i class="fa-solid fa-trash"></i>
+      </button>
+    </span>
+    {{/if}}
+  </header>
+
+  {{#if canRoll}}
+  <div class="rar-roll">
+    {{!-- The die always reads first, so the row is "2d3 (+2) Roll" whether or not
+          the player is allowed to change the die. --}}
+    {{#if allowFormulaOverride}}
+    <input type="text" name="formula" class="rar-die-input" value="{{formula}}"
+           data-tooltip="{{localize 'REQUESTAROLL.Field.DieOverrideHint'}}">
+    {{else}}
+    <span class="rar-die-fixed">{{formula}}</span>
+    {{/if}}
+    {{#if allowModifier}}
+    <input type="text" name="modifier" class="rar-modifier"
+           placeholder="{{localize 'REQUESTAROLL.Field.ModifierPlaceholder'}}"
+           data-tooltip="{{localize 'REQUESTAROLL.Field.ModifierHint'}}">
+    {{/if}}
+    <button type="button" class="rar-roll-button" data-action="rollRequest">
+      <i class="fa-solid fa-dice-d20"></i>
+      <span>{{localize "REQUESTAROLL.Action.Roll"}}</span>
+    </button>
+  </div>
+  {{/if}}
+
+  <ul class="rar-results">
+    {{#each targets}}
+    <li class="rar-result {{#if winner}}rar-winner{{/if}} {{#if isSelf}}rar-self{{/if}}">
+      {{#unless active}}<i class="fa-solid fa-circle-minus rar-offline"
+                           data-tooltip="{{localize 'REQUESTAROLL.Result.Offline'}}"></i>{{/unless}}
+      <span class="rar-user" style="--rar-user-color: {{color}}">{{name}}</span>
+
+      {{#if responded}}
+        {{#if hidden}}
+          <span class="rar-result-value rar-hidden">
+            <i class="fa-solid fa-eye-slash"></i> {{localize "REQUESTAROLL.Result.Hidden"}}
+          </span>
+        {{else}}
+          <span class="rar-result-value">
+            {{#if response.overridden}}
+              <span class="rar-die-used" data-tooltip="{{localize 'REQUESTAROLL.Result.OwnDie'}}">{{response.die}}</span>
+            {{/if}}
+            {{#if rank}}<span class="rar-rank">#{{rank}}</span>{{/if}}
+            {{#if tied}}<i class="fa-solid fa-equals" data-tooltip="{{localize 'REQUESTAROLL.Result.Tied'}}"></i>{{/if}}
+            <span class="rar-total {{rarSuccessClass response.success}}"
+                  data-tooltip="{{response.formula}}{{#if response.breakdown}} = {{response.breakdown}}{{/if}}">
+              {{response.total}}
+            </span>
+          </span>
+        {{/if}}
+      {{else}}
+        <span class="rar-result-value rar-waiting">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </span>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+</article>
+{{/inline}}
+
+
+<div class="rar-body">
+
+  {{#if isGM}}
+  <section class="rar-composer">
+    <h3 class="rar-heading">
+      <i class="fa-solid fa-paper-plane"></i> {{localize "REQUESTAROLL.Composer.Title"}}
+    </h3>
+
+    <div class="rar-field">
+      <input type="text" data-draft="label" value="{{draft.label}}"
+             placeholder="{{localize 'REQUESTAROLL.Field.LabelPlaceholder'}}">
+    </div>
+
+    <div class="rar-field">
+      <label>{{localize "REQUESTAROLL.Field.Formula"}}</label>
+      <input type="text" class="rar-formula-input" data-draft="formula" value="{{draft.formula}}"
+             placeholder="2d3" data-tooltip="{{localize 'REQUESTAROLL.Field.FormulaHint'}}">
+      <div class="rar-quick">
+        {{#each quickFormulas}}
+        <button type="button" class="rar-chip" data-action="quickFormula" data-formula="{{this}}">{{this}}</button>
+        {{/each}}
+      </div>
+    </div>
+
+    <div class="rar-row">
+      <div class="rar-field">
+        <label>{{localize "REQUESTAROLL.Field.Mode"}}</label>
+        <select data-draft="mode">
+          {{#each modes}}
+          <option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>
+          {{/each}}
+        </select>
+      </div>
+      <div class="rar-field rar-field-narrow">
+        <label>{{localize "REQUESTAROLL.Field.DC"}}</label>
+        <input type="number" data-draft="dc" value="{{draft.dc}}" placeholder="—"
+               data-tooltip="{{localize 'REQUESTAROLL.Field.DCHint'}}">
+      </div>
+    </div>
+
+    <div class="rar-field">
+      <label>{{localize "REQUESTAROLL.Field.Visibility"}}</label>
+      <select data-draft="visibility">
+        {{#each visibilities}}
+        <option value="{{value}}" {{#if selected}}selected{{/if}}>{{localize label}}</option>
+        {{/each}}
+      </select>
+    </div>
+
+    <div class="rar-field">
+      <label>
+        {{localize "REQUESTAROLL.Field.Targets"}}
+        <span class="rar-bulk">
+          <button type="button" data-action="selectTargets" data-scope="players">{{localize "REQUESTAROLL.Action.AllPlayers"}}</button>
+          <button type="button" data-action="selectTargets" data-scope="all">{{localize "REQUESTAROLL.Action.Everyone"}}</button>
+          <button type="button" data-action="selectTargets" data-scope="none">{{localize "REQUESTAROLL.Action.None"}}</button>
+        </span>
+      </label>
+      <ul class="rar-targets">
+        {{#each users}}
+        <li>
+          <label class="rar-target {{#unless active}}rar-inactive{{/unless}}">
+            <input type="checkbox" name="target" value="{{id}}" {{#if selected}}checked{{/if}}>
+            <span class="rar-user" style="--rar-user-color: {{color}}">{{name}}</span>
+            {{#if isSelf}}<span class="rar-you">{{localize "REQUESTAROLL.Target.You"}}</span>{{/if}}
+            {{#if isGM}}<i class="fa-solid fa-shield-halved" data-tooltip="{{localize 'REQUESTAROLL.Target.GM'}}"></i>{{/if}}
+            {{#unless active}}<i class="fa-solid fa-circle-minus rar-offline"
+                                 data-tooltip="{{localize 'REQUESTAROLL.Result.Offline'}}"></i>{{/unless}}
+          </label>
+        </li>
+        {{else}}
+        <li class="rar-empty">{{localize "REQUESTAROLL.Target.None"}}</li>
+        {{/each}}
+      </ul>
+    </div>
+
+    <div class="rar-toggles">
+      <label><input type="checkbox" data-draft="allowModifier" {{#if draft.allowModifier}}checked{{/if}}>
+        {{localize "REQUESTAROLL.Field.AllowModifier"}}</label>
+      <label data-tooltip="{{localize 'REQUESTAROLL.Field.AllowDieOverrideHint'}}">
+        <input type="checkbox" data-draft="allowFormulaOverride" {{#if draft.allowFormulaOverride}}checked{{/if}}>
+        {{localize "REQUESTAROLL.Field.AllowDieOverride"}}</label>
+      <label><input type="checkbox" data-draft="postToChat" {{#if draft.postToChat}}checked{{/if}}>
+        {{localize "REQUESTAROLL.Field.PostToChat"}}</label>
+    </div>
+
+    <button type="button" class="rar-submit" data-action="createRequest">
+      <i class="fa-solid fa-paper-plane"></i> {{localize "REQUESTAROLL.Action.Send"}}
+    </button>
+  </section>
+  {{/if}}
+
+  <div class="rar-scroll">
+
+    {{#if pending.length}}
+    <section class="rar-section rar-section-pending">
+      <h3 class="rar-heading"><i class="fa-solid fa-bell"></i> {{localize "REQUESTAROLL.Section.YourTurn"}}</h3>
+      {{#each pending}}{{> rarRequest}}{{/each}}
+    </section>
+    {{/if}}
+
+    {{#if open.length}}
+    <section class="rar-section">
+      <h3 class="rar-heading"><i class="fa-solid fa-hourglass-half"></i> {{localize "REQUESTAROLL.Section.Open"}}</h3>
+      {{#each open}}{{> rarRequest}}{{/each}}
+    </section>
+    {{/if}}
+
+    {{#if closed.length}}
+    <section class="rar-section">
+      <h3 class="rar-heading">
+        <i class="fa-solid fa-clock-rotate-left"></i> {{localize "REQUESTAROLL.Section.History"}}
+        {{#if @root.isGM}}
+        <button type="button" class="rar-icon-button" data-action="clearClosed"
+                data-tooltip="{{localize 'REQUESTAROLL.Action.ClearClosed'}}">
+          <i class="fa-solid fa-broom"></i>
+        </button>
+        {{/if}}
+      </h3>
+      {{#each closed}}{{> rarRequest}}{{/each}}
+    </section>
+    {{/if}}
+
+    {{#unless pending.length}}{{#unless open.length}}{{#unless closed.length}}
+    <p class="rar-empty-state">
+      {{#if isGM}}{{localize "REQUESTAROLL.Empty.GM"}}{{else}}{{localize "REQUESTAROLL.Empty.Player"}}{{/if}}
+    </p>
+    {{/unless}}{{/unless}}{{/unless}}
+
+  </div>
+</div>
